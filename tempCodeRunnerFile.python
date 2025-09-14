@@ -1,0 +1,50 @@
+import subprocess
+from pdf2docx import Converter
+
+def kill_word_if_open():
+    """
+    Kills the Microsoft Word process if it is running. 
+    This is useful on Windows to prevent file lock errors during conversion.
+    """
+    try:
+        # The command 'taskkill' is specific to Windows
+        subprocess.run("taskkill /f /im WINWORD.EXE", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        print("✅ MS Word process checked and closed if running.")
+    except Exception as e:
+        print(f"⚠️ Could not close Word (this is likely fine if you're not on Windows): {e}")
+
+# --- Main Conversion Function ---
+def convert_pdf_to_docx_with_layout(pdf_path, docx_path):
+    """
+    Converts a PDF file to a DOCX file while preserving the original 
+    layout, fonts, colors, and page structure as closely as possible.
+    """
+    try:
+        # Close Word before conversion to prevent file access issues.
+        kill_word_if_open()
+
+        # 1. Create a Converter object with the source PDF file.
+        cv = Converter(pdf_path)
+        
+        # 2. Perform the conversion. 
+        # 'start=0, end=None' means convert all pages from beginning to end.
+        cv.convert(docx_path, start=0, end=None)
+        
+        # 3. Close the converter object to free up resources.
+        cv.close()
+        
+        print(f"🎉 Conversion successful! File saved at: {docx_path}")
+
+    except Exception as e:
+        print(f"❌ An error occurred during the conversion process: {e}")
+
+
+# --- Script Execution ---
+if __name__ == "__main__":
+    # 📌 IMPORTANT: Update these file paths to match your files.
+    # Use an 'r' before the string for Windows paths to handle backslashes correctly.
+    pdf_file_path = r"D:\ResAI\CHH35-LungCancer.pdf"
+    docx_file_path = "output_with_full_layout.docx"
+
+    # Run the conversion
+    convert_pdf_to_docx_with_layout(pdf_file_path, docx_file_path)
